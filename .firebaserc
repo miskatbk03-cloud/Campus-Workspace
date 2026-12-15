@@ -1,6 +1,8 @@
 {
   "projects": {
-    "staging": "campus-workspace-fcd25"
+    "staging": "campus-workspace-fcd25",
+    "defualt": "campus-workspace-fcd25",
+    "default": "campus-workspace-fcd25"
   },
   "targets": {},
   "etags": {}
