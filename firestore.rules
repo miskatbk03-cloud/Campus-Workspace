@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Campus Workspace — Firestore Security Rules
+// Only ONE collection is allowed: "notes".
+// Every note has exactly: title (string), content (string), userId (string), createdAt (timestamp).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1) The user must be signed in.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // 2) The email must be verified AND end with ac.bd (subdomains allowed,
+    //    e.g. student@iiuc.ac.bd or name@cse.university.ac.bd).
+    function isVerifiedInstitutionalUser() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@([a-z0-9-]+\\.)*ac\\.bd');
+    }
+
+    // 3) The note must have exactly the required fields, with the right types.
+    function hasValidShape(data) {
+      return data.keys().hasOnly(['title', 'content', 'userId', 'createdAt'])
+        && data.keys().hasAll(['title', 'content', 'userId', 'createdAt'])
+        && data.title is string
+        && data.title.size() > 0 && data.title.size() <= 100
+        && data.content is string
+        && data.content.size() <= 5000
+        && data.userId is string
+        && data.createdAt is timestamp;
+    }
+
+    match /notes/{noteId} {
+      // Read: only your own notes (this also makes "where userId == uid" queries work).
+      allow read: if isVerifiedInstitutionalUser()
+                  && resource.data.userId == request.auth.uid;
+
+      // Create: userId must be YOUR uid and createdAt must be the server time.
+      allow create: if isVerifiedInstitutionalUser()
+                    && hasValidShape(request.resource.data)
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.createdAt == request.time;
+
+      // Update: you must own the note, and userId + createdAt cannot change.
+      allow update: if isVerifiedInstitutionalUser()
+                    && resource.data.userId == request.auth.uid
+                    && hasValidShape(request.resource.data)
+                    && request.resource.data.userId == resource.data.userId
+                    && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Delete: only your own notes.
+      allow delete: if isVerifiedInstitutionalUser()
+                    && resource.data.userId == request.auth.uid;
+    }
+
+    // Everything else is blocked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

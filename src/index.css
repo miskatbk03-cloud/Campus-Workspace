@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — one palette, used everywhere.
+   Neutrals are cool greys; the only accent is "brand" (ultramarine). */
+@layer base {
+  :root {
+    --background: 220 20% 98%;
+    --foreground: 224 28% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 28% 12%;
+    --primary: 224 28% 12%;
+    --primary-foreground: 220 20% 98%;
+    --muted: 220 16% 94%;
+    --muted-foreground: 221 10% 40%;
+    --border: 220 14% 89%;
+    --input: 220 14% 85%;
+    --ring: 229 66% 50%;
+    --brand: 229 66% 50%;
+    --brand-soft: 229 80% 96%;
+    --brand-foreground: 0 0% 100%;
+    --destructive: 0 68% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 30%;
+    --shadow: 224 28% 12%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 224 24% 8%;
+    --foreground: 220 20% 94%;
+    --card: 224 22% 11%;
+    --card-foreground: 220 20% 94%;
+    --primary: 220 20% 94%;
+    --primary-foreground: 224 28% 10%;
+    --muted: 224 18% 15%;
+    --muted-foreground: 220 11% 64%;
+    --border: 224 16% 19%;
+    --input: 224 16% 24%;
+    --ring: 229 90% 74%;
+    --brand: 229 90% 74%;
+    --brand-soft: 229 40% 18%;
+    --brand-foreground: 224 28% 10%;
+    --destructive: 0 72% 62%;
+    --destructive-foreground: 224 28% 8%;
+    --success: 152 55% 58%;
+    --shadow: 0 0% 0%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* A single, subtle page transition used when the route changes. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
