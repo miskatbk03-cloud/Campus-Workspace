@@ -3,7 +3,7 @@
 > **Your Academic Life, Organized.**
 
 CSE-2340 Software Development I — Mini Project 5 & 6.
-**Live App:**http://localhost:5173/
+**Live App:https://campus-workspace-fcd25.web.app
 **Github repo Link:**https://github.com/miskatbk03-cloud/Campus-Workspace
 ## 1. Introduction
 
